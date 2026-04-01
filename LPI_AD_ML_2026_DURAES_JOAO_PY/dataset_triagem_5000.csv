@@ -1,4 +1,4 @@
-data_urgencia,data_nascimento,data_hora triagem,sexo,fluxograma,discriminador,temperatura,dor,glasgow,prioridade_clinica,pefr,frequencia_respiratoria,pressao_arterial,glicemia,corpos_cetonicos,frequencia_cardiaca,ritmo_de_pulso,oxigenacao ,mobilidade,especialidade,sala,queixa,destino_apos_alta
+data_urgencia,data_nascimento,data_hora triagem,sexo,fluxograma,discriminador,temperatura,dor,glasgow,prioridade_clinica,pefr,frequencia_respiratoria,pressao_arterial,glicemia,corpos_cetonicos,frequencia_cardiaca,ritmo_de_pulso,oxigenacao,mobilidade,especialidade,sala,queixa,destino_apos_alta
 2023-11-24 03:01:00,1948-12-31,2023-11-24 03:20:00,M,22 - diabetes,hiperglicemia,37.0,,15.0,amarelo,,15.0,132/95,92.0,,,regular,100.0,autónomo,medicina,medicina,glicemia alta,domicílio
 2023-05-16 01:46:00,2005-12-21,2023-05-16 02:17:00,F,22 - diabetes,hiperglicemia,37.2,,15.0,verde,,14.0,130/75,,,78.0,,93.0,acamado,medicina,medicina,glicemia alta,domicílio
 2023-11-24 22:35:00,1943-07-06,2023-11-24 22:51:00,F,30 - ferida,hemorragia incontrolável,35.2,9.0,15.0,amarelo,,13.0,99/83,,,53.0,regular,99.0,acamado,cirurgia,pequena cirurgia,corte profundo,domicílio
