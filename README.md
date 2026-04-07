@@ -5,8 +5,8 @@ Repositório contendo um exemplo de Análise Exploratória de Dados (EDA) e prep
 com um dataset de triagem/urgência (`dataset_triagem_5000.csv`).
 
 Conteúdo principal:
-- `LPI_AD_ML_2026_DURAES_JOAO_PY/Intro_DA.ipynb` — Notebook Jupyter com EDA, tratamento de missings e
-	feature engineering (limpo para portabilidade: removidas instalações inline e paths absolutos).
+
+- `LPI_AD_ML_2026_DURAES_JOAO_PY/Intro_DA.ipynb` — Notebook Jupyter com EDA, tratamento de missings e feature engineering (limpo para portabilidade: removidas instalações inline e paths absolutos).
 - `LPI_AD_ML_2026_DURAES_JOAO_PY/dataset_triagem_5000.csv` — Dados (5002 linhas).
 
 Como executar (passos rápidos)
@@ -36,11 +36,14 @@ jupyter lab  # ou jupyter-notebook
 python LPI_AD_ML_2026_DURAES_JOAO_PY/Intro_DA.py
 ```
 
-Notas importantes
+Notas importantes:
+
 - O notebook foi limpo para evitar executar `pip install` dentro das células e remover caminhos absolutos de usuário.
+
 - Se precisar de versões específicas das bibliotecas, edite `requirements.txt` com os pins desejados.
+
 - Se houver problemas para abrir o notebook, verifique se o kernel Python usa o mesmo ambiente onde as dependências foram instaladas.
 
-Contato
-- Autor: João (propriedade deste repositório)
+Contato:
 
+- Autor: João (propriedade deste repositório)
