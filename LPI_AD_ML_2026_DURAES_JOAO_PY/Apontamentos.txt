@@ -1,0 +1,13 @@
+Vamos por aqui cenas que reparamos e temos que fazer:
+
+    - Melhorar o dataset:
+        - Melhorar a relação Doentes Urgentes/Não Urgentes
+        - Melhorar a qualidade dos Missings (Isto é não serem todos MCAR)
+    
+    - Missings:
+        - Corpos Cetónicos (não fazer uma tabela de fez exame não fez)
+    
+    - Parte prática:
+        - Score de prioridades
+        - Frontend
+        - Gestão de médicos

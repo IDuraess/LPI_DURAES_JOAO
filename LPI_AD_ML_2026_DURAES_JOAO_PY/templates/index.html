@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triagem — Sistema de Prioridades</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    header h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.5px; }
+    header span { font-size: 0.85rem; opacity: 0.6; margin-left: auto; }
+
+    .container { display: flex; gap: 24px; padding: 24px 32px; }
+
+    /* ── Formulário ── */
+    .form-card {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      width: 340px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .form-card h2 { font-size: 1rem; margin-bottom: 18px; color: #333; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: #555; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 10px;
+      border: 1.5px solid #e0e0e0; border-radius: 8px;
+      font-size: 0.9rem; transition: border-color 0.2s;
+      background: #fafafa;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none; border-color: #4a6cf7; background: white;
+    }
+
+    .form-row { display: flex; gap: 10px; }
+    .form-row .form-group { flex: 1; }
+
+    .btn-adicionar {
+      width: 100%; padding: 11px;
+      background: #4a6cf7; color: white;
+      border: none; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-adicionar:hover { background: #3a5ce5; }
+
+    /* ── Lista de doentes ── */
+    .lista-card {
+      flex: 1;
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0; padding-bottom: 0;
+    }
+
+    .tab {
+      padding: 8px 18px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; border: none;
+      background: transparent;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .tab .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 0.7rem; margin-left: 6px;
+      background: rgba(0,0,0,0.12); color: inherit;
+    }
+
+    .tab.vermelho  { color: #c0392b; }
+    .tab.laranja   { color: #d35400; }
+    .tab.amarelo   { color: #b7950b; }
+    .tab.verde     { color: #1e8449; }
+    .tab.azul      { color: #1a5276; }
+
+    .tab.active.vermelho { border-bottom-color: #e74c3c; background: #fdf0ef; }
+    .tab.active.laranja  { border-bottom-color: #e67e22; background: #fef5ec; }
+    .tab.active.amarelo  { border-bottom-color: #f1c40f; background: #fefde7; }
+    .tab.active.verde    { border-bottom-color: #27ae60; background: #eafaf1; }
+    .tab.active.azul     { border-bottom-color: #2980b9; background: #ebf5fb; }
+
+    .painel { display: none; }
+    .painel.active { display: block; }
+
+    .empty-msg {
+      text-align: center; color: #bbb;
+      padding: 40px 0; font-size: 0.9rem;
+    }
+
+    /* ── Card de paciente ── */
+    .paciente-card {
+      display: flex; align-items: center; gap: 14px;
+      border-radius: 10px; padding: 14px 16px;
+      margin-bottom: 10px;
+      border-left: 5px solid;
+      background: #fafafa;
+      transition: box-shadow 0.2s;
+    }
+    .paciente-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+    .paciente-card.vermelho { border-color: #e74c3c; }
+    .paciente-card.laranja  { border-color: #e67e22; }
+    .paciente-card.amarelo  { border-color: #f1c40f; }
+    .paciente-card.verde    { border-color: #27ae60; }
+    .paciente-card.azul     { border-color: #2980b9; }
+
+    .pac-info { flex: 1; }
+    .pac-nome { font-weight: 700; font-size: 0.95rem; }
+    .pac-queixa { font-size: 0.82rem; color: #777; margin-top: 2px; }
+
+    .pac-stats { text-align: right; }
+    .pac-score { font-size: 1.1rem; font-weight: 700; }
+    .pac-score.vermelho { color: #e74c3c; }
+    .pac-score.laranja  { color: #e67e22; }
+    .pac-score.amarelo  { color: #b7950b; }
+    .pac-score.verde    { color: #27ae60; }
+    .pac-score.azul     { color: #2980b9; }
+
+    .pac-detalhe { font-size: 0.78rem; color: #999; margin-top: 2px; }
+
+    .btn-remover {
+      background: none; border: none; cursor: pointer;
+      color: #ccc; font-size: 1.1rem; padding: 4px 8px;
+      border-radius: 6px; transition: all 0.15s;
+    }
+    .btn-remover:hover { color: #e74c3c; background: #fdf0ef; }
+
+    .prob-bar-bg {
+      height: 5px; background: #eee; border-radius: 4px; margin-top: 6px; width: 100px;
+    }
+    .prob-bar { height: 5px; border-radius: 4px; transition: width 0.3s; }
+    .vermelho .prob-bar { background: #e74c3c; }
+    .laranja  .prob-bar { background: #e67e22; }
+    .amarelo  .prob-bar { background: #f1c40f; }
+    .verde    .prob-bar { background: #27ae60; }
+    .azul     .prob-bar { background: #2980b9; }
+
+    /* ── Banner próximo a atender ── */
+    .proximo-banner {
+      display: none;
+      align-items: center; gap: 14px;
+      border-radius: 12px; padding: 14px 18px;
+      margin-bottom: 20px;
+      border: 2px solid;
+      position: relative;
+      animation: pulsar 2s infinite;
+    }
+    @keyframes pulsar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.85; }
+    }
+    .proximo-banner.vermelho { background: #fdf0ef; border-color: #e74c3c; }
+    .proximo-banner.laranja  { background: #fef5ec; border-color: #e67e22; }
+    .proximo-banner.amarelo  { background: #fefde7; border-color: #f1c40f; }
+    .proximo-banner.verde    { background: #eafaf1; border-color: #27ae60; }
+    .proximo-banner.azul     { background: #ebf5fb; border-color: #2980b9; }
+
+    .proximo-label {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1px; opacity: 0.7; margin-bottom: 2px;
+    }
+    .proximo-nome { font-size: 1.05rem; font-weight: 700; }
+    .proximo-detalhe { font-size: 0.82rem; opacity: 0.7; margin-top: 2px; }
+    .proximo-icon { font-size: 1.8rem; }
+
+    .pos-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; margin-right: 8px;
+      background: rgba(0,0,0,0.08); flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+  </svg>
+  <h1>Sistema de Triagem — Prioridades</h1>
+  <span id="relogio"></span>
+</header>
+
+<div class="container">
+
+  <!-- Formulário -->
+  <div class="form-card">
+    <h2>Novo Paciente</h2>
+    <div class="form-group">
+      <label>Nome</label>
+      <input type="text" id="nome" placeholder="Nome do paciente">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Sexo</label>
+        <select id="sexo">
+          <option value="0">Masculino</option>
+          <option value="1">Feminino</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Idade</label>
+        <input type="number" id="idade" placeholder="Anos">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Temperatura (°C)</label>
+        <input type="number" step="0.1" id="temperatura" placeholder="36.5">
+      </div>
+      <div class="form-group">
+        <label>Dor (0-10)</label>
+        <input type="number" min="0" max="10" id="dor" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>FC (bpm)</label>
+        <input type="number" id="frequencia_cardiaca" placeholder="80">
+      </div>
+      <div class="form-group">
+        <label>FR (rpm)</label>
+        <input type="number" id="frequencia_respiratoria" placeholder="16">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>PA Sistólica</label>
+        <input type="number" id="prim" placeholder="120">
+      </div>
+      <div class="form-group">
+        <label>PA Diastólica</label>
+        <input type="number" id="seg" placeholder="80">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>SpO₂ (%)</label>
+        <input type="number" id="oxigenacao" placeholder="98">
+      </div>
+      <div class="form-group">
+        <label>PEFR (L/min)</label>
+        <input type="number" id="pefr" placeholder="—">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Prioridade Clínica</label>
+      <select id="prioridade_clinica">
+        <option value="vermelho">Vermelho</option>
+        <option value="laranja">Laranja</option>
+        <option value="amarelo" selected>Amarelo</option>
+        <option value="verde">Verde</option>
+        <option value="azul">Azul</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Queixa</label>
+      <input type="text" id="queixa" placeholder="ex: dor abdominal">
+    </div>
+    <div class="form-group">
+      <label>Fluxograma</label>
+      <input type="text" id="fluxograma" placeholder="ex: 19 - dor abdominal">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ritmo de Pulso</label>
+        <input type="text" id="ritmo_de_pulso" placeholder="regular">
+      </div>
+      <div class="form-group">
+        <label>Mobilidade</label>
+        <input type="text" id="mobilidade" placeholder="autónomo">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Especialidade</label>
+        <input type="text" id="especialidade" placeholder="medicina">
+      </div>
+      <div class="form-group">
+        <label>Sala</label>
+        <input type="text" id="sala" placeholder="sala 1">
+      </div>
+    </div>
+    <button class="btn-adicionar" onclick="adicionarPaciente()">Admitir Paciente</button>
+  </div>
+
+  <!-- Lista -->
+  <div class="lista-card">
+
+    <!-- Banner: próximo a ser atendido -->
+    <div id="proximo-banner" class="proximo-banner">
+      <div class="proximo-icon">🔔</div>
+      <div style="flex:1">
+        <div class="proximo-label">Próximo a ser atendido</div>
+        <div class="proximo-nome" id="proximo-nome">—</div>
+        <div class="proximo-detalhe" id="proximo-detalhe"></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab vermelho active" onclick="mudarTab('vermelho')">
+        Vermelho <span class="badge" id="badge-vermelho">0</span>
+      </button>
+      <button class="tab laranja" onclick="mudarTab('laranja')">
+        Laranja <span class="badge" id="badge-laranja">0</span>
+      </button>
+      <button class="tab amarelo" onclick="mudarTab('amarelo')">
+        Amarelo <span class="badge" id="badge-amarelo">0</span>
+      </button>
+      <button class="tab verde" onclick="mudarTab('verde')">
+        Verde <span class="badge" id="badge-verde">0</span>
+      </button>
+      <button class="tab azul" onclick="mudarTab('azul')">
+        Azul <span class="badge" id="badge-azul">0</span>
+      </button>
+    </div>
+
+    <div id="painel-vermelho" class="painel active"></div>
+    <div id="painel-laranja"  class="painel"></div>
+    <div id="painel-amarelo"  class="painel"></div>
+    <div id="painel-verde"    class="painel"></div>
+    <div id="painel-azul"     class="painel"></div>
+  </div>
+
+</div>
+
+<script>
+  const CORES = ['vermelho', 'laranja', 'amarelo', 'verde', 'azul'];
+  let tabAtiva = 'vermelho';
+
+  function mudarTab(cor) {
+    tabAtiva = cor;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.tab.${cor}`).classList.add('active');
+    CORES.forEach(c => {
+      document.getElementById(`painel-${c}`).classList.toggle('active', c === cor);
+    });
+  }
+
+  function relogio() {
+    const agora = new Date();
+    document.getElementById('relogio').textContent = agora.toLocaleTimeString('pt-PT');
+  }
+  setInterval(relogio, 1000);
+  relogio();
+
+  async function adicionarPaciente() {
+    const campos = ['nome','sexo','idade','temperatura','dor','frequencia_cardiaca',
+      'frequencia_respiratoria','prim','seg','oxigenacao','pefr','prioridade_clinica',
+      'queixa','fluxograma','ritmo_de_pulso','mobilidade','especialidade','sala'];
+
+    const dados = {};
+    campos.forEach(c => {
+      const el = document.getElementById(c);
+      dados[c] = el ? el.value : '';
+    });
+
+    if (!dados.nome || !dados.idade) {
+      alert('Preenche pelo menos o nome e a idade.');
+      return;
+    }
+
+    const btn = document.querySelector('.btn-adicionar');
+    btn.textContent = 'A processar...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/pacientes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(dados)
+      });
+      const pac = await res.json();
+      mudarTab(pac.prioridade_clinica || 'amarelo');
+      await atualizarLista();
+    } catch(e) {
+      alert('Erro ao adicionar paciente.');
+    }
+
+    btn.textContent = 'Admitir Paciente';
+    btn.disabled = false;
+  }
+
+  async function removerPaciente(id) {
+    await fetch(`/api/pacientes/${id}`, {method: 'DELETE'});
+    await atualizarLista();
+  }
+
+  function formatarTempo(min) {
+    if (min < 60) return `${Math.floor(min)}m ${Math.floor((min % 1) * 60)}s`;
+    return `${Math.floor(min / 60)}h ${Math.floor(min % 60)}m`;
+  }
+
+  async function atualizarLista() {
+    const res = await fetch('/api/pacientes');
+    const pacientes = await res.json(); // já vêm ordenados: cor > score
+
+    // Banner do próximo a atender
+    const banner = document.getElementById('proximo-banner');
+    if (pacientes.length > 0) {
+      const p = pacientes[0];
+      const cor = p.prioridade_clinica;
+      banner.className = `proximo-banner ${cor}`;
+      banner.style.display = 'flex';
+      document.getElementById('proximo-nome').textContent = `${p.nome} — ${p.queixa || '—'}`;
+      document.getElementById('proximo-detalhe').textContent =
+        `${cor.charAt(0).toUpperCase()+cor.slice(1)} · ${formatarTempo(p.tempo_espera_min)} de espera · Score: ${p.score.toFixed(2)}`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    CORES.forEach(cor => {
+      const lista = pacientes.filter(p => p.prioridade_clinica === cor);
+      const painel = document.getElementById(`painel-${cor}`);
+      document.getElementById(`badge-${cor}`).textContent = lista.length;
+
+      if (lista.length === 0) {
+        painel.innerHTML = `<div class="empty-msg">Sem pacientes nesta categoria</div>`;
+        return;
+      }
+
+      painel.innerHTML = lista.map((p, i) => `
+        <div class="paciente-card ${cor}">
+          <span class="pos-num">${i + 1}º</span>
+          <div class="pac-info">
+            <div class="pac-nome">
+              ${i === 0 ? '<span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:0.6;margin-right:6px">Atender primeiro</span>' : ''}
+              ${p.nome}
+            </div>
+            <div class="pac-queixa">${p.queixa || '—'}</div>
+            <div class="prob-bar-bg">
+              <div class="prob-bar" style="width:${p.prob_urgente}"></div>
+            </div>
+          </div>
+          <div class="pac-stats">
+            <div class="pac-score ${cor}">${p.score.toFixed(2)}</div>
+            <div class="pac-detalhe">${formatarTempo(p.tempo_espera_min)} de espera</div>
+            <div class="pac-detalhe">Prob: ${(p.prob_urgente).toFixed(1)}</div>
+          </div>
+          <button class="btn-remover" onclick="removerPaciente(${p.id})" title="Remover">✕</button>
+        </div>
+      `).join('');
+    });
+  }
+
+  // Atualizar a cada 5 segundos
+  setInterval(atualizarLista, 5000);
+  atualizarLista();
+</script>
+</body>
+</html>
