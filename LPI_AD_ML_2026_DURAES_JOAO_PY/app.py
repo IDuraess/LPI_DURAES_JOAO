@@ -4,7 +4,7 @@ import pandas as pd
 from datetime import datetime
 
 app = Flask(__name__)
-pipeline = joblib.load('models/best_pipeline_HistGB.joblib')
+pipeline = joblib.load('models/best_pipeline_LogisticRegression.joblib')
 
 # Lista de pacientes em memória
 pacientes = []
