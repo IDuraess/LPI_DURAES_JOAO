@@ -76,9 +76,31 @@ paciente_c = {
     'queixa': 'ortopneia e edema dos membros inferiores',
 }
 
+paciente_d = {
+    'sexo': 1, 
+    'idade': 34,
+    'temperatura': 37.2,
+    'dor': 9, # Dor severa/excruciante
+    'frequencia_respiratoria': 22, # Ligeira taquipneia por stress/dor
+    'frequencia_cardiaca': 110, # Taquicardia compensatória
+    'oxigenacao': 97.0,
+    'prim': 145.0, # Tensão arterial sistólica elevada (dor)
+    'seg': 90.0,
+    'corpos_cetonicos': 0,
+    'pefr': None,
+    'prioridade_clinica': 'laranja', # Muito urgente
+    'fluxograma': '11 - feridas e ferimentos',
+    'discriminador': 'hemorragia maior incontrolável ou osso exposto',
+    'ritmo_de_pulso': 'regular',
+    'mobilidade': 'acamado', # Incapaz de deambular
+    'especialidade': 'ortopedia',
+    'sala': 'sala de emergência',
+    'queixa': 'queda de altura com deformidade e exposição óssea na perna direita',
+}
+
 # Lista de pacientes para teste
-testes = [paciente_a, paciente_b, paciente_c]
-nomes = ["João (Amarelo Claro)", "Maria (Amarelo Escuro)", "Carlos (Vermelho)"]
+testes = [paciente_a, paciente_b, paciente_c, paciente_d]
+nomes = ["João (Amarelo Claro)", "Maria (Amarelo Escuro)", "Carlos (Vermelho)", "Ana (Laranja)"]
 
 print(f"{'Paciente':<25} | {'Probabilidade de Urgência'}")
 print("-" * 50)
