@@ -65,6 +65,27 @@
     }
     .btn-adicionar:hover { background: #3a5ce5; }
 
+    .btn-simular {
+      width: 100%; padding: 11px;
+      background: #d4a017; color: white;
+      border: none; border-radius: 8px;
+      font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-simular:hover { background: #b8880e; }
+    .btn-simular:disabled { background: #aaa; cursor: not-allowed; }
+
+    .btn-limpar {
+      width: 100%; padding: 8px;
+      background: transparent; color: #aaa;
+      border: 1.5px solid #ddd; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; margin-top: 6px;
+      transition: all 0.2s;
+    }
+    .btn-limpar:hover { border-color: #e74c3c; color: #e74c3c; background: #fdf0ef; }
+
     /* ── Lista de doentes ── */
     .lista-card {
       flex: 1;
@@ -260,11 +281,11 @@
     <div class="form-row">
       <div class="form-group">
         <label>PA Sistólica</label>
-        <input type="number" id="prim" placeholder="120">
+        <input type="number" id="pressao_arterial_sistolica" placeholder="120">
       </div>
       <div class="form-group">
         <label>PA Diastólica</label>
-        <input type="number" id="seg" placeholder="80">
+        <input type="number" id="pressao_arterial_diastolica" placeholder="80">
       </div>
     </div>
     <div class="form-row">
@@ -316,6 +337,8 @@
       </div>
     </div>
     <button class="btn-adicionar" onclick="adicionarPaciente()">Admitir Paciente</button>
+    <button class="btn-simular" onclick="simularDoentes()">⚡ Simular 10 Doentes Amarelos</button>
+    <button class="btn-limpar" onclick="limparTodos()">🗑 Limpar Sala</button>
   </div>
 
   <!-- Lista -->
@@ -378,10 +401,32 @@
   setInterval(relogio, 1000);
   relogio();
 
+  async function simularDoentes() {
+    const btn = document.querySelector('.btn-simular');
+    btn.textContent = 'A processar...';
+    btn.disabled = true;
+    try {
+      await fetch('/api/simular', { method: 'POST' });
+      mudarTab('amarelo');
+      await atualizarLista();
+    } catch(e) {
+      alert('Erro ao simular doentes.');
+    }
+    btn.textContent = '⚡ Simular 10 Doentes Amarelos';
+    btn.disabled = false;
+  }
+
+  async function limparTodos() {
+    if (!confirm('Limpar todos os doentes da sala de espera?')) return;
+    await fetch('/api/limpar', { method: 'DELETE' });
+    await atualizarLista();
+  }
+
   async function adicionarPaciente() {
     const campos = ['nome','sexo','idade','temperatura','dor','frequencia_cardiaca',
-      'frequencia_respiratoria','prim','seg','oxigenacao','pefr','prioridade_clinica',
-      'queixa','fluxograma','ritmo_de_pulso','mobilidade','especialidade','sala'];
+      'frequencia_respiratoria','pressao_arterial_sistolica','pressao_arterial_diastolica',
+      'oxigenacao','pefr','prioridade_clinica','queixa','fluxograma',
+      'ritmo_de_pulso','mobilidade','especialidade','sala'];
 
     const dados = {};
     campos.forEach(c => {
