@@ -46,4 +46,4 @@ Notas importantes:
 
 Contato:
 
-- Autor: João (propriedade deste repositório)
+- Autor: João e Tiago
